@@ -1,0 +1,8 @@
+*.json
+
+# PyInstaller files
+*.spec
+build/
+dist/
+__pycache__/
+*.pyc

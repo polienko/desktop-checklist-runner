@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regression - Checklist Report</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            overflow-y: scroll;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.4;
+            color: #333;
+            background: #f5f7fa;
+            padding: 10px;
+            font-size: 14px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            min-height: 400px;
+        }
+        
+        .header-compact {
+            background: linear-gradient(to right, #4a6fa5, #3a5985);
+            color: white;
+            padding: 12px 20px;
+        }
+        
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .header-subtitle {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .header-subtitle i {
+            margin-right: 4px;
+        }
+        
+        .filter-buttons {
+            padding: 12px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 74px;
+        }
+        
+        .filter-btn {
+            text-align: center;
+            min-width: 70px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+        
+        .filter-btn.active {
+            font-weight: 600;
+        }
+        
+        .filter-value {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .filter-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .filter-total { 
+            color: #495057;
+            border-color: #495057;
+        }
+        .filter-total.active { 
+            background: rgba(73, 80, 87, 0.05); 
+        }
+        
+        .filter-yes { 
+            color: #28a745;
+            border-color: #28a745;
+        }
+        .filter-yes.active { 
+            background: rgba(40, 167, 69, 0.05); 
+        }
+        
+        .filter-no { 
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+        .filter-no.active { 
+            background: rgba(220, 53, 69, 0.05); 
+        }
+        
+        .filter-skip { 
+            color: #6c757d;
+            border-color: #6c757d;
+        }
+        .filter-skip.active { 
+            background: rgba(108, 117, 125, 0.05); 
+        }
+        
+        .filter-notes { 
+            color: #ff9800;
+            border-color: #ff9800;
+        }
+        .filter-notes.active { 
+            background: rgba(255, 152, 0, 0.05); 
+        }
+        
+        .progress-compact {
+            margin: 10px 20px 12px 20px;
+            background: #e9ecef;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-segment {
+            height: 100%;
+            float: left;
+        }
+        
+        .progress-yes { background: #28a745; }
+        .progress-no { background: #dc3545; }
+        .progress-skip { background: #6c757d; }
+        
+        .progress-labels-compact {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #666;
+            margin: 4px 20px 0 20px;
+        }
+        
+        .items-container {
+            padding: 15px 20px;
+            min-height: 200px;
+        }
+        
+        .item-compact {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .item-compact:hover {
+            background: #f9f9f9;
+        }
+        
+        .item-left-compact {
+            display: flex;
+            align-items: center;
+            min-width: 55px;
+            flex-shrink: 0;
+        }
+        
+        .item-priority-compact {
+            width: 22px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .item-checkbox-compact {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            margin-left: 6px;
+        }
+        
+        .item-checkbox-compact.yes {
+            background: #28a745;
+            color: white;
+        }
+        
+        .item-checkbox-compact.no {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .item-checkbox-compact.skip {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .item-text-compact {
+            flex: 1;
+            padding: 0 8px;
+            line-height: 1.3;
+        }
+        
+        .item-text-status-yes {
+            color: #28a745;
+        }
+        
+        .item-text-status-no {
+            color: #dc3545;
+        }
+        
+        .item-text-status-skip {
+            color: #6c757d;
+        }
+        
+        .priority-medium {
+            font-weight: bold;
+        }
+        
+        .priority-high {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .header-item-compact {
+            padding: 10px 0;
+            margin: 12px 0 8px 0;
+            border-bottom: 1px solid #4a6fa5;
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-left-compact {
+            min-width: 25px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .header-icon-compact {
+            color: #4a6fa5;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .header-text-compact {
+            flex: 1;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #4a6fa5;
+        }
+        
+        .note-compact {
+            padding: 8px 0;
+            margin: 6px 0;
+            display: flex;
+            align-items: center;
+            min-height: 24px;
+            border-radius: 4px;
+            color: inherit;
+        }
+        
+        .note-left-compact {
+            width: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex-shrink: 0;
+        }
+        
+        .note-icon-compact {
+            display: none !important;
+            font-size: 1rem;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 28px;
+        }
+        
+        .note-text-compact {
+            flex: 1;
+            line-height: 1.3;
+            font-size: 0.9rem;
+            padding: 0 8px;
+            font-weight: bold;
+        }
+        
+        .note-error {
+            background-color: rgba(220, 53, 69, 0.15);
+        }
+        
+        .note-error .note-icon-compact,
+        .note-error .note-text-compact {
+            color: #dc3545 !important;
+        }
+        
+        .note-warning {
+            background-color: rgba(255, 193, 7, 0.15);
+        }
+        
+        .note-warning .note-icon-compact,
+        .note-warning .note-text-compact {
+            color: #ff9800 !important;
+        }
+        
+        .note-comment {
+            background-color: rgba(108, 117, 125, 0.15);
+        }
+        
+        .note-comment .note-icon-compact,
+        .note-comment .note-text-compact {
+            color: #6c757d !important;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 8px;
+            }
+            
+            .header-compact, .filter-buttons, .items-container {
+                padding: 12px 15px;
+            }
+            
+            .filter-buttons {
+                min-height: 70px;
+            }
+            
+            .progress-compact, .progress-labels-compact {
+                margin-left: 15px;
+                margin-right: 15px;
+            }
+            
+            .header-title {
+                font-size: 1.3rem;
+            }
+            
+            .header-subtitle {
+                font-size: 0.75rem;
+                gap: 10px;
+            }
+            
+            .header-text-compact {
+                font-size: 1.05rem;
+            }
+            
+            .filter-btn {
+                min-width: 60px;
+                padding: 5px 8px;
+            }
+            
+            .filter-value {
+                font-size: 1.4rem;
+            }
+            
+            .item-text-compact, .note-text-compact {
+                font-size: 0.85rem;
+            }
+            
+            .note-icon-compact {
+                margin-left: 25px;
+            }
+            
+            .priority-high {
+                font-size: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .filter-buttons {
+                justify-content: center;
+                gap: 10px;
+                min-height: 140px;
+            }
+            
+            .filter-btn {
+                min-width: 55px;
+            }
+            
+            .item-compact {
+                padding: 6px 0;
+            }
+            
+            .header-item-compact {
+                padding: 8px 0;
+            }
+            
+            .note-compact {
+                padding: 6px 0;
+                margin: 4px 0;
+            }
+            
+            .note-icon-compact {
+                margin-left: 22px;
+            }
+            
+            .priority-high {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-compact">
+            <div class="header-title">
+                <i class="fas fa-clipboard-check"></i>
+                Regression
+            </div>
+            <div class="header-subtitle">
+                <span><i class="fas fa-calendar-alt"></i> 2026-02-18</span>
+                <span><i class="fas fa-clock"></i> 15:21</span>
+            </div>
+        </div>
+        
+        <div class="filter-buttons">
+            <div class="filter-btn filter-total active" data-filter="all" onclick="filterItems('all')">
+                <div class="filter-value">72</div>
+                <div class="filter-label">Total</div>
+            </div>
+            
+            <div class="filter-btn filter-yes" data-filter="yes" onclick="filterItems('yes')">
+                <div class="filter-value">69</div>
+                <div class="filter-label">Pass</div>
+            </div>
+            
+            <div class="filter-btn filter-no" data-filter="no" onclick="filterItems('no')">
+                <div class="filter-value">3</div>
+                <div class="filter-label">Fail</div>
+            </div>
+            
+            <div class="filter-btn filter-skip" data-filter="skip" onclick="filterItems('skip')">
+                <div class="filter-value">0</div>
+                <div class="filter-label">Skip</div>
+            </div>
+            
+            <div class="filter-btn filter-notes" data-filter="notes" onclick="filterItems('notes')">
+                <div class="filter-value">4</div>
+                <div class="filter-label">Notes</div>
+            </div>
+        </div>
+        
+        <div class="progress-compact">
+            <div class="progress-segment progress-yes" style="width: 95.8%"></div>
+            <div class="progress-segment progress-no" style="width: 4.2%"></div>
+            <div class="progress-segment progress-skip" style="width: 0.0%"></div>
+        </div>
+        
+        <div class="progress-labels-compact">
+            <span>95.8% Pass</span>
+            <span>4.2% Fail</span>
+            <span>0.0% Skip</span>
+        </div>
+        
+        <div class="items-container" id="itemsContainer">
+
+            <div class="header-item-compact" data-type="header" data-index="0">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">The main components of the program</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="1">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">App loads without errors</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="2">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">Groups (folders) are being created successfully</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="3">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">Groups are displayed in the drop-down list</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="4">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">Checklists (files) are being created successfully</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="5">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">Checklists are displayed in the drop - down list</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="6">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Existing checklists are being uploaded</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="7">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Adding items</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="8">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">Checkbox-element is being added</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="9">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">Header-element is being added</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="10">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">Note-element is being added</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="11">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">An item with a high priority is added</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="12">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">The element with medium priority is added</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="13">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does adding by Enter work</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="no" data-has-notes="true" data-index="14">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact no">
+                        <i class="fas fa-times"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-no">Word wrap works correctly on long lines</div>
+            </div>
+
+            <div class="note-compact note-error" data-type="note" data-note-type="error" data-parent-index="14" data-parent-status="no" data-index="15">
+                <div class="note-left-compact">
+                    <i class="fas fa-exclamation-circle note-icon-compact"></i>
+                </div>
+                <div class="note-text-compact">Bug: few chars at the end of line is stripped</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="16">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Status management</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="17">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Status switches by click (skip→yes→no→skip)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="18">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Status switches by space</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="19">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">The status is saved when the checklist is reloaded</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="20">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Selection of elements</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="21">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Multiple selection works (Ctrl+click)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="true" data-index="22">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Range selection works (Shift+click) up and down</div>
+            </div>
+
+            <div class="note-compact note-warning" data-type="note" data-note-type="warning" data-parent-index="22" data-parent-status="yes" data-index="23">
+                <div class="note-left-compact">
+                    <i class="fas fa-exclamation-triangle note-icon-compact"></i>
+                </div>
+                <div class="note-text-compact">Issue: If select up then down, more elements selected</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="24">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Range selection works (Shift+arrows) up and down</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="25">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Reset selection works (left/right arrows)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="no" data-has-notes="true" data-index="26">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact no">
+                        <i class="fas fa-times"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-no">After resetting, the up and down arrows are highlighted from the previous element</div>
+            </div>
+
+            <div class="note-compact note-error" data-type="note" data-note-type="error" data-parent-index="26" data-parent-status="no" data-index="27">
+                <div class="note-left-compact">
+                    <i class="fas fa-exclamation-circle note-icon-compact"></i>
+                </div>
+                <div class="note-text-compact">Bug: new selection starts from begging/end of list</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="28">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Element management</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="29">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">The element is moved up (↑) via Ctrl</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="30">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">The element moves down (↓) via Ctrl</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="31">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">Several elements are moved up via Ctrl</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="32">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">Several elements are moved down using Ctrl</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="33">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">The elements are moved to the very top via Alt</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="34">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">The elements are moved to the very bottom via Alt</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="35">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">The Move up button is working</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="36">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">The Move down button is working</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="37">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">The Move to top button is working</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="38">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">The Move to bottom button is working</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="39">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Editing</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="40">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Editing works (Ctrl+Enter)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="41">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Editing is working (double click)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="42">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">The element type changes when editing</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="43">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Priority is saved when editing</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="44">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">The status is saved when editing</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="45">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">The text is saved when editing</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="46">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Removal of</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="47">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does deleting an item work (Delete)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="48">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes"> Does deleting multiple items work</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="49">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes"> Does deleting all notes work</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="50">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does deleting Errors notes work</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="51">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does deleting Warnings Notes work</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="52">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does deleting Comments notes work</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="53">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Confirmation of deletion is requested</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="54">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">PIN function</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="55">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">Does the PIN button enable the mode on top of all windows</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="56">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-yes">Does the PIN button turn off the mode on top of all windows</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="57">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Is the PIN state saved on restart</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="no" data-has-notes="false" data-index="58">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact no">
+                        <i class="fas fa-times"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-no">Does the PIN button show the current status</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="59">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Export to HTML</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="60">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes"> Is exporting an empty checklist working</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="61">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes"> Is exporting a checklist with items working</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="62">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes"> Is the progress bar displayed in HTML</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="63">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does HTML filtering work (All)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="64">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does HTML filtering work (Pass)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="65">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does HTML filtering work (Fail)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="66">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does HTML filtering work (Skip)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="67">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does HTML filtering work (Notes)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="68">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Priorities are displayed in HTML (font size)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="69">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does status highlighting work in HTML</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="70">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Navigation and keyboard shortcuts</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="71">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does switching between groups work</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="72">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does switching between checklists work</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="true" data-index="73">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Scroll reset when switching from file with scroll to file without scroll</div>
+            </div>
+
+            <div class="note-compact note-warning" data-type="note" data-note-type="warning" data-parent-index="73" data-parent-status="yes" data-index="74">
+                <div class="note-left-compact">
+                    <i class="fas fa-exclamation-triangle note-icon-compact"></i>
+                </div>
+                <div class="note-text-compact">Issue: if switched to empty file, scrollbar shows</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="75">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Saving data</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="76">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes"> Does auto - save work when the status changes</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="77">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Are the window settings saved</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="78">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Is the current group saved</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="79">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Is the current checklist saved</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="80">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">The size and position of the window are saved</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="81">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Boundary cases</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="82">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Is the creation of duplicate groups prevented</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="83">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Is the creation of duplicate checklists prevented</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="84">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Interface and UX</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="85">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Some buttons are disabled when nothing selected</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="86">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does scrolling the list of items work with arrow buttons</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="87">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Are the window sizes limited (min/max)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="88">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Does the mouse scroll (wheel) work</div>
+            </div>
+
+        </div>
+    </div>
+    
+    <script>
+        const itemNotesMap = {"1": [], "2": [], "3": [], "4": [], "5": [], "6": [], "8": [], "9": [], "10": [], "11": [], "12": [], "13": [], "14": [15], "17": [], "18": [], "19": [], "21": [], "22": [23], "24": [], "25": [], "26": [27], "29": [], "30": [], "31": [], "32": [], "33": [], "34": [], "35": [], "36": [], "37": [], "38": [], "40": [], "41": [], "42": [], "43": [], "44": [], "45": [], "47": [], "48": [], "49": [], "50": [], "51": [], "52": [], "53": [], "55": [], "56": [], "57": [], "58": [], "60": [], "61": [], "62": [], "63": [], "64": [], "65": [], "66": [], "67": [], "68": [], "69": [], "71": [], "72": [], "73": [74], "76": [], "77": [], "78": [], "79": [], "80": [], "82": [], "83": [], "85": [], "86": [], "87": [], "88": []};
+        
+        let currentFilter = 'all';
+        
+        function filterItems(filter) {
+            currentFilter = filter;
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.filter-btn[data-filter="${filter}"]`).classList.add('active');
+            
+            const items = document.querySelectorAll('[data-type="item"], [data-type="header"], [data-type="note"]');
+            const emptyState = document.getElementById('emptyState');
+            
+            items.forEach(item => {
+                item.classList.remove('hidden');
+            });
+            
+            if (emptyState) {
+                emptyState.classList.add('hidden');
+            }
+            
+            if (filter === 'all') {
+                return;
+            }
+            
+            items.forEach(item => {
+                item.classList.add('hidden');
+            });
+            
+            let hasVisibleItems = false;
+            
+            if (filter === 'notes') {
+                document.querySelectorAll('[data-type="item"]').forEach(item => {
+                    const hasNotes = item.getAttribute('data-has-notes') === 'true';
+                    if (hasNotes) {
+                        item.classList.remove('hidden');
+                        hasVisibleItems = true;
+                        
+                        const itemIndex = parseInt(item.getAttribute('data-index'));
+                        if (itemNotesMap[itemIndex]) {
+                            itemNotesMap[itemIndex].forEach(noteIdx => {
+                                const note = document.querySelector(`[data-type="note"][data-index="${noteIdx}"]`);
+                                if (note) {
+                                    note.classList.remove('hidden');
+                                }
+                            });
+                        }
+                    }
+                });
+                
+            } else {
+                document.querySelectorAll('[data-type="item"]').forEach(item => {
+                    const status = item.getAttribute('data-status');
+                    if (status === filter) {
+                        item.classList.remove('hidden');
+                        hasVisibleItems = true;
+                        
+                        const itemIndex = parseInt(item.getAttribute('data-index'));
+                        if (itemNotesMap[itemIndex]) {
+                            itemNotesMap[itemIndex].forEach(noteIdx => {
+                                const note = document.querySelector(`[data-type="note"][data-index="${noteIdx}"]`);
+                                if (note) {
+                                    note.classList.remove('hidden');
+                                }
+                            });
+                        }
+                    }
+                });
+            }
+            
+            document.querySelectorAll('[data-type="header"]').forEach(header => {
+                const headerIndex = parseInt(header.getAttribute('data-index'));
+                let showHeader = false;
+                
+                const allElements = document.querySelectorAll('[data-type="item"], [data-type="header"], [data-type="note"]');
+                for (let i = 0; i < allElements.length; i++) {
+                    const elem = allElements[i];
+                    if (parseInt(elem.getAttribute('data-index')) === headerIndex) {
+                        for (let j = i + 1; j < allElements.length; j++) {
+                            const nextElem = allElements[j];
+                            if (nextElem.getAttribute('data-type') === 'header') {
+                                break;
+                            }
+                            if (!nextElem.classList.contains('hidden')) {
+                                showHeader = true;
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
+                
+                if (showHeader) {
+                    header.classList.remove('hidden');
+                    hasVisibleItems = true;
+                }
+            });
+            
+            if (!hasVisibleItems) {
+                const itemsContainer = document.getElementById('itemsContainer');
+                let emptyState = document.getElementById('emptyState');
+                
+                if (!emptyState) {
+                    emptyState = document.createElement('div');
+                    emptyState.className = 'empty-state';
+                    emptyState.id = 'emptyState';
+                    itemsContainer.appendChild(emptyState);
+                }
+                
+                emptyState.textContent = `No ${filter === 'notes' ? 'items with notes' : filter === 'yes' ? 'Pass' : filter === 'no' ? 'Fail' : filter} items found`;
+                emptyState.classList.remove('hidden');
+            } else if (emptyState) {
+                emptyState.classList.add('hidden');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            filterItems('all');
+            
+            document.documentElement.style.overflowY = 'scroll';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+### The main components of the program ###
++ ❗ App loads without errors
++ ❗ Groups (folders) are being created successfully
++ ❗ Groups are displayed in the drop-down list
++ ❗ Checklists (files) are being created successfully
++ ❗ Checklists are displayed in the drop - down list
++ Existing checklists are being uploaded
+### Adding items ###
++ ❗ Checkbox-element is being added
++ ❗ Header-element is being added
++ ❗ Note-element is being added
++ ❗ An item with a high priority is added
++ ❗ The element with medium priority is added
++ Does adding by Enter work
+- Word wrap works correctly on long lines
+* Bug: few chars at the end of line is stripped
+### Status management ###
++ Status switches by click (skip→yes→no→skip)
++ Status switches by space
++ The status is saved when the checklist is reloaded
+### Selection of elements ###
++ Multiple selection works (Ctrl+click)
++ Range selection works (Shift+click) up and down
+** Issue: If select up then down, more elements selected
++ Range selection works (Shift+arrows) up and down
++ Reset selection works (left/right arrows)
+- After resetting, the up and down arrows are highlighted from the previous element
+* Bug: new selection starts from begging/end of list
+### Element management ###
++ ❗ The element is moved up (↑) via Ctrl
++ ❗ The element moves down (↓) via Ctrl
++ ❗ Several elements are moved up via Ctrl
++ ❗ Several elements are moved down using Ctrl
++ ❗ The elements are moved to the very top via Alt
++ ❗ The elements are moved to the very bottom via Alt
++ The Move up button is working
++ The Move down button is working
++ The Move to top button is working
++ The Move to bottom button is working
+### Editing ###
++ Editing works (Ctrl+Enter)
++ Editing is working (double click)
++ ❗ The element type changes when editing
++ Priority is saved when editing
++ The status is saved when editing
++ The text is saved when editing
+### Removal of ###
++ Does deleting an item work (Delete)
++  Does deleting multiple items work
++  Does deleting all notes work
++ Does deleting Errors notes work
++ Does deleting Warnings Notes work
++ Does deleting Comments notes work
++ Confirmation of deletion is requested
+### PIN function ###
++ ❗ Does the PIN button enable the mode on top of all windows
++ ❗ Does the PIN button turn off the mode on top of all windows
++ Is the PIN state saved on restart
+- Does the PIN button show the current status
+### Export to HTML ###
++  Is exporting an empty checklist working
++  Is exporting a checklist with items working
++  Is the progress bar displayed in HTML
++ Does HTML filtering work (All)
++ Does HTML filtering work (Pass)
++ Does HTML filtering work (Fail)
++ Does HTML filtering work (Skip)
++ Does HTML filtering work (Notes)
++ Priorities are displayed in HTML (font size)
++ Does status highlighting work in HTML
+### Navigation and keyboard shortcuts ###
++ Does switching between groups work
++ Does switching between checklists work
++ Scroll reset when switching from file with scroll to file without scroll
+** Issue: if switched to empty file, scrollbar shows
+### Saving data ###
++  Does auto - save work when the status changes
++ Are the window settings saved
++ Is the current group saved
++ Is the current checklist saved
++ The size and position of the window are saved
+### Boundary cases ###
++ Is the creation of duplicate groups prevented
++ Is the creation of duplicate checklists prevented
+### Interface and UX ###
++ Some buttons are disabled when nothing selected
++ Does scrolling the list of items work with arrow buttons
++ Are the window sizes limited (min/max)
++ Does the mouse scroll (wheel) work

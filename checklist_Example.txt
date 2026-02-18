@@ -1,0 +1,13 @@
+### Header 1  - Priority ###
++ Checkbox 1 (default priority)
+- ❗ Checkbox 2 (medium priority)
+? ❗❗ Checkbox 3 (high priority)
+### Header 2 - Status ###
+? Example of SKIP status
++ Example of YES status
+- Example of NO status
+### Header 3 - Notes ###
+? Checkbox for notes
+* Example of error
+** Example of warning
+*** Example of comment

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>example - Checklist Report</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            overflow-y: scroll;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.4;
+            color: #333;
+            background: #f5f7fa;
+            padding: 10px;
+            font-size: 14px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            min-height: 400px;
+        }
+        
+        .header-compact {
+            background: linear-gradient(to right, #4a6fa5, #3a5985);
+            color: white;
+            padding: 12px 20px;
+        }
+        
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .header-subtitle {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .header-subtitle i {
+            margin-right: 4px;
+        }
+        
+        .filter-buttons {
+            padding: 12px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 74px;
+        }
+        
+        .filter-btn {
+            text-align: center;
+            min-width: 70px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+        
+        .filter-btn.active {
+            font-weight: 600;
+        }
+        
+        .filter-value {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .filter-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .filter-total { 
+            color: #495057;
+            border-color: #495057;
+        }
+        .filter-total.active { 
+            background: rgba(73, 80, 87, 0.05); 
+        }
+        
+        .filter-yes { 
+            color: #28a745;
+            border-color: #28a745;
+        }
+        .filter-yes.active { 
+            background: rgba(40, 167, 69, 0.05); 
+        }
+        
+        .filter-no { 
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+        .filter-no.active { 
+            background: rgba(220, 53, 69, 0.05); 
+        }
+        
+        .filter-skip { 
+            color: #6c757d;
+            border-color: #6c757d;
+        }
+        .filter-skip.active { 
+            background: rgba(108, 117, 125, 0.05); 
+        }
+        
+        .filter-notes { 
+            color: #ff9800;
+            border-color: #ff9800;
+        }
+        .filter-notes.active { 
+            background: rgba(255, 152, 0, 0.05); 
+        }
+        
+        .progress-compact {
+            margin: 10px 20px 12px 20px;
+            background: #e9ecef;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-segment {
+            height: 100%;
+            float: left;
+        }
+        
+        .progress-yes { background: #28a745; }
+        .progress-no { background: #dc3545; }
+        .progress-skip { background: #6c757d; }
+        
+        .progress-labels-compact {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #666;
+            margin: 4px 20px 0 20px;
+        }
+        
+        .items-container {
+            padding: 15px 20px;
+            min-height: 200px;
+        }
+        
+        .item-compact {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .item-compact:hover {
+            background: #f9f9f9;
+        }
+        
+        .item-left-compact {
+            display: flex;
+            align-items: center;
+            min-width: 55px;
+            flex-shrink: 0;
+        }
+        
+        .item-priority-compact {
+            width: 22px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .item-checkbox-compact {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            margin-left: 6px;
+        }
+        
+        .item-checkbox-compact.yes {
+            background: #28a745;
+            color: white;
+        }
+        
+        .item-checkbox-compact.no {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .item-checkbox-compact.skip {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .item-text-compact {
+            flex: 1;
+            padding: 0 8px;
+            line-height: 1.3;
+        }
+        
+        .item-text-status-yes {
+            color: #28a745;
+        }
+        
+        .item-text-status-no {
+            color: #dc3545;
+        }
+        
+        .item-text-status-skip {
+            color: #6c757d;
+        }
+        
+        .priority-medium {
+            font-weight: bold;
+        }
+        
+        .priority-high {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .header-item-compact {
+            padding: 10px 0;
+            margin: 12px 0 8px 0;
+            border-bottom: 1px solid #4a6fa5;
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-left-compact {
+            min-width: 25px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .header-icon-compact {
+            color: #4a6fa5;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .header-text-compact {
+            flex: 1;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #4a6fa5;
+        }
+        
+        .note-compact {
+            padding: 8px 0;
+            margin: 6px 0;
+            display: flex;
+            align-items: center;
+            min-height: 24px;
+            border-radius: 4px;
+            color: inherit;
+        }
+        
+        .note-left-compact {
+            width: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex-shrink: 0;
+        }
+        
+        .note-icon-compact {
+            display: none !important;
+            font-size: 1rem;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 28px;
+        }
+        
+        .note-text-compact {
+            flex: 1;
+            line-height: 1.3;
+            font-size: 0.9rem;
+            padding: 0 8px;
+            font-weight: bold;
+        }
+        
+        .note-error {
+            background-color: rgba(220, 53, 69, 0.15);
+        }
+        
+        .note-error .note-icon-compact,
+        .note-error .note-text-compact {
+            color: #dc3545 !important;
+        }
+        
+        .note-warning {
+            background-color: rgba(255, 193, 7, 0.15);
+        }
+        
+        .note-warning .note-icon-compact,
+        .note-warning .note-text-compact {
+            color: #ff9800 !important;
+        }
+        
+        .note-comment {
+            background-color: rgba(108, 117, 125, 0.15);
+        }
+        
+        .note-comment .note-icon-compact,
+        .note-comment .note-text-compact {
+            color: #6c757d !important;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 8px;
+            }
+            
+            .header-compact, .filter-buttons, .items-container {
+                padding: 12px 15px;
+            }
+            
+            .filter-buttons {
+                min-height: 70px;
+            }
+            
+            .progress-compact, .progress-labels-compact {
+                margin-left: 15px;
+                margin-right: 15px;
+            }
+            
+            .header-title {
+                font-size: 1.3rem;
+            }
+            
+            .header-subtitle {
+                font-size: 0.75rem;
+                gap: 10px;
+            }
+            
+            .header-text-compact {
+                font-size: 1.05rem;
+            }
+            
+            .filter-btn {
+                min-width: 60px;
+                padding: 5px 8px;
+            }
+            
+            .filter-value {
+                font-size: 1.4rem;
+            }
+            
+            .item-text-compact, .note-text-compact {
+                font-size: 0.85rem;
+            }
+            
+            .note-icon-compact {
+                margin-left: 25px;
+            }
+            
+            .priority-high {
+                font-size: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .filter-buttons {
+                justify-content: center;
+                gap: 10px;
+                min-height: 140px;
+            }
+            
+            .filter-btn {
+                min-width: 55px;
+            }
+            
+            .item-compact {
+                padding: 6px 0;
+            }
+            
+            .header-item-compact {
+                padding: 8px 0;
+            }
+            
+            .note-compact {
+                padding: 6px 0;
+                margin: 4px 0;
+            }
+            
+            .note-icon-compact {
+                margin-left: 22px;
+            }
+            
+            .priority-high {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-compact">
+            <div class="header-title">
+                <i class="fas fa-clipboard-check"></i>
+                example
+            </div>
+            <div class="header-subtitle">
+                <span><i class="fas fa-calendar-alt"></i> 2026-02-18</span>
+                <span><i class="fas fa-clock"></i> 15:21</span>
+            </div>
+        </div>
+        
+        <div class="filter-buttons">
+            <div class="filter-btn filter-total active" data-filter="all" onclick="filterItems('all')">
+                <div class="filter-value">7</div>
+                <div class="filter-label">Total</div>
+            </div>
+            
+            <div class="filter-btn filter-yes" data-filter="yes" onclick="filterItems('yes')">
+                <div class="filter-value">2</div>
+                <div class="filter-label">Pass</div>
+            </div>
+            
+            <div class="filter-btn filter-no" data-filter="no" onclick="filterItems('no')">
+                <div class="filter-value">2</div>
+                <div class="filter-label">Fail</div>
+            </div>
+            
+            <div class="filter-btn filter-skip" data-filter="skip" onclick="filterItems('skip')">
+                <div class="filter-value">3</div>
+                <div class="filter-label">Skip</div>
+            </div>
+            
+            <div class="filter-btn filter-notes" data-filter="notes" onclick="filterItems('notes')">
+                <div class="filter-value">3</div>
+                <div class="filter-label">Notes</div>
+            </div>
+        </div>
+        
+        <div class="progress-compact">
+            <div class="progress-segment progress-yes" style="width: 28.6%"></div>
+            <div class="progress-segment progress-no" style="width: 28.6%"></div>
+            <div class="progress-segment progress-skip" style="width: 42.9%"></div>
+        </div>
+        
+        <div class="progress-labels-compact">
+            <span>28.6% Pass</span>
+            <span>28.6% Fail</span>
+            <span>42.9% Skip</span>
+        </div>
+        
+        <div class="items-container" id="itemsContainer">
+
+            <div class="header-item-compact" data-type="header" data-index="0">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Header 1  - Priority</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="1">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Checkbox 1 (default priority)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="no" data-has-notes="false" data-index="2">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact no">
+                        <i class="fas fa-times"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-medium item-text-status-no">Checkbox 2 (medium priority)</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="skip" data-has-notes="false" data-index="3">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact skip">
+                        <i class="fas fa-question"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact priority-high item-text-status-skip">Checkbox 3 (high priority)</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="4">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Header 2 - Status</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="skip" data-has-notes="false" data-index="5">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact skip">
+                        <i class="fas fa-question"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-skip">Example of SKIP status</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="yes" data-has-notes="false" data-index="6">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact yes">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-yes">Example of YES status</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="no" data-has-notes="false" data-index="7">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact no">
+                        <i class="fas fa-times"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-no">Example of NO status</div>
+            </div>
+
+            <div class="header-item-compact" data-type="header" data-index="8">
+                <div class="header-left-compact">
+                    <span class="header-icon-compact">#</span>
+                </div>
+                <div class="header-text-compact">Header 3 - Notes</div>
+            </div>
+
+            <div class="item-compact" data-type="item" data-status="skip" data-has-notes="true" data-index="9">
+                <div class="item-left-compact">
+                    <div class="item-priority-compact"></div>
+                    <div class="item-checkbox-compact skip">
+                        <i class="fas fa-question"></i>
+                    </div>
+                </div>
+                <div class="item-text-compact  item-text-status-skip">Checkbox for notes</div>
+            </div>
+
+            <div class="note-compact note-error" data-type="note" data-note-type="error" data-parent-index="9" data-parent-status="skip" data-index="10">
+                <div class="note-left-compact">
+                    <i class="fas fa-exclamation-circle note-icon-compact"></i>
+                </div>
+                <div class="note-text-compact">Example of error</div>
+            </div>
+
+            <div class="note-compact note-warning" data-type="note" data-note-type="warning" data-parent-index="9" data-parent-status="skip" data-index="11">
+                <div class="note-left-compact">
+                    <i class="fas fa-exclamation-triangle note-icon-compact"></i>
+                </div>
+                <div class="note-text-compact">Example of warning</div>
+            </div>
+
+            <div class="note-compact note-comment" data-type="note" data-note-type="comment" data-parent-index="9" data-parent-status="skip" data-index="12">
+                <div class="note-left-compact">
+                    <i class="fas fa-comment note-icon-compact"></i>
+                </div>
+                <div class="note-text-compact">Example of comment</div>
+            </div>
+
+        </div>
+    </div>
+    
+    <script>
+        const itemNotesMap = {"1": [], "2": [], "3": [], "5": [], "6": [], "7": [], "9": [10, 11, 12]};
+        
+        let currentFilter = 'all';
+        
+        function filterItems(filter) {
+            currentFilter = filter;
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.filter-btn[data-filter="${filter}"]`).classList.add('active');
+            
+            const items = document.querySelectorAll('[data-type="item"], [data-type="header"], [data-type="note"]');
+            const emptyState = document.getElementById('emptyState');
+            
+            items.forEach(item => {
+                item.classList.remove('hidden');
+            });
+            
+            if (emptyState) {
+                emptyState.classList.add('hidden');
+            }
+            
+            if (filter === 'all') {
+                return;
+            }
+            
+            items.forEach(item => {
+                item.classList.add('hidden');
+            });
+            
+            let hasVisibleItems = false;
+            
+            if (filter === 'notes') {
+                document.querySelectorAll('[data-type="item"]').forEach(item => {
+                    const hasNotes = item.getAttribute('data-has-notes') === 'true';
+                    if (hasNotes) {
+                        item.classList.remove('hidden');
+                        hasVisibleItems = true;
+                        
+                        const itemIndex = parseInt(item.getAttribute('data-index'));
+                        if (itemNotesMap[itemIndex]) {
+                            itemNotesMap[itemIndex].forEach(noteIdx => {
+                                const note = document.querySelector(`[data-type="note"][data-index="${noteIdx}"]`);
+                                if (note) {
+                                    note.classList.remove('hidden');
+                                }
+                            });
+                        }
+                    }
+                });
+                
+            } else {
+                document.querySelectorAll('[data-type="item"]').forEach(item => {
+                    const status = item.getAttribute('data-status');
+                    if (status === filter) {
+                        item.classList.remove('hidden');
+                        hasVisibleItems = true;
+                        
+                        const itemIndex = parseInt(item.getAttribute('data-index'));
+                        if (itemNotesMap[itemIndex]) {
+                            itemNotesMap[itemIndex].forEach(noteIdx => {
+                                const note = document.querySelector(`[data-type="note"][data-index="${noteIdx}"]`);
+                                if (note) {
+                                    note.classList.remove('hidden');
+                                }
+                            });
+                        }
+                    }
+                });
+            }
+            
+            document.querySelectorAll('[data-type="header"]').forEach(header => {
+                const headerIndex = parseInt(header.getAttribute('data-index'));
+                let showHeader = false;
+                
+                const allElements = document.querySelectorAll('[data-type="item"], [data-type="header"], [data-type="note"]');
+                for (let i = 0; i < allElements.length; i++) {
+                    const elem = allElements[i];
+                    if (parseInt(elem.getAttribute('data-index')) === headerIndex) {
+                        for (let j = i + 1; j < allElements.length; j++) {
+                            const nextElem = allElements[j];
+                            if (nextElem.getAttribute('data-type') === 'header') {
+                                break;
+                            }
+                            if (!nextElem.classList.contains('hidden')) {
+                                showHeader = true;
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
+                
+                if (showHeader) {
+                    header.classList.remove('hidden');
+                    hasVisibleItems = true;
+                }
+            });
+            
+            if (!hasVisibleItems) {
+                const itemsContainer = document.getElementById('itemsContainer');
+                let emptyState = document.getElementById('emptyState');
+                
+                if (!emptyState) {
+                    emptyState = document.createElement('div');
+                    emptyState.className = 'empty-state';
+                    emptyState.id = 'emptyState';
+                    itemsContainer.appendChild(emptyState);
+                }
+                
+                emptyState.textContent = `No ${filter === 'notes' ? 'items with notes' : filter === 'yes' ? 'Pass' : filter === 'no' ? 'Fail' : filter} items found`;
+                emptyState.classList.remove('hidden');
+            } else if (emptyState) {
+                emptyState.classList.add('hidden');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            filterItems('all');
+            
+            document.documentElement.style.overflowY = 'scroll';
+        });
+    </script>
+</body>
+</html>
